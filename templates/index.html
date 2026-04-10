@@ -11,6 +11,14 @@
 </head>
 <body>
 
+{% if demo_mode %}
+<!-- Demo mode banner -->
+<div class="demo-banner">
+  <svg viewBox="0 0 16 16" fill="none" width="14" height="14"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <strong>Demo Mode</strong> — Showing pre-written advisory responses. Add your <code>ANTHROPIC_API_KEY</code> to <code>.env</code> for live Claude responses.
+</div>
+{% endif %}
+
 <!-- =====================================================================
      TOP NAVIGATION BAR
 ====================================================================== -->
