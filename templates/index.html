@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Advisory — AI Strategy Platform</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- =====================================================================
+     TOP NAVIGATION BAR
+====================================================================== -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+        <rect width="32" height="32" rx="8" fill="#4F46E5"/>
+        <path d="M8 16C8 11.6 11.6 8 16 8C20.4 8 24 11.6 24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M16 24C13.8 24 12 22.2 12 20C12 17.8 13.8 16 16 16C18.2 16 20 17.8 20 20C20 22.2 18.2 24 16 24Z" fill="white"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Claude Advisory</span>
+      <span class="brand-tagline">AI Strategy Platform</span>
+    </div>
+  </div>
+
+  <!-- Mode selector buttons -->
+  <nav class="mode-selector" id="modeSelector">
+    <button class="mode-btn" data-mode="dual-model">
+      <span class="mode-label">Haiku + Opus</span>
+      <span class="mode-sub">Dual-Model</span>
+    </button>
+    <button class="mode-btn active" data-mode="strategic-brief">
+      <span class="mode-label">Sonnet + Opus</span>
+      <span class="mode-sub">Strategic Brief</span>
+    </button>
+    <button class="mode-btn" data-mode="quick-insight">
+      <span class="mode-label">Haiku Solo</span>
+      <span class="mode-sub">Quick Insight</span>
+    </button>
+    <button class="mode-btn" data-mode="expert-analysis">
+      <span class="mode-label">Opus Solo</span>
+      <span class="mode-sub">Expert Analysis</span>
+    </button>
+  </nav>
+
+  <!-- Session controls -->
+  <div class="topbar-actions">
+    <div class="cost-badge" id="costBadge" title="Session cost">
+      <svg viewBox="0 0 16 16" fill="none" width="13" height="13"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v7M5.5 6.5h4a1 1 0 010 2H7a1 1 0 000 2h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span id="costDisplay">$0.0000</span>
+    </div>
+    <button class="icon-btn" id="resetBtn" title="New conversation">
+      <svg viewBox="0 0 20 20" fill="none" width="16" height="16"><path d="M4 10a6 6 0 1 0 1.2-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 5.5V10h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- =====================================================================
+     MAIN LAYOUT
+====================================================================== -->
+<main class="layout">
+
+  <!-- ----------------------------------------------------------------
+       CHAT PANEL (centre)
+  ----------------------------------------------------------------- -->
+  <section class="chat-panel">
+
+    <!-- Welcome state (shown until first message) -->
+    <div class="welcome-state" id="welcomeState">
+      <div class="welcome-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="48" height="48">
+          <rect width="48" height="48" rx="14" fill="#EEF2FF"/>
+          <path d="M12 24C12 17.4 17.4 12 24 12C30.6 12 36 17.4 36 24" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="24" cy="32" r="5" fill="#4F46E5"/>
+        </svg>
+      </div>
+      <h2 class="welcome-title">Your Strategic Advisor</h2>
+      <p class="welcome-sub">Ask anything about strategy, growth, fundraising, or organizational design.<br>Switch advisory tiers above for different depth and speed trade-offs.</p>
+
+      <!-- Sample prompt chips -->
+      <div class="sample-prompts" id="samplePrompts">
+        <button class="prompt-chip" data-prompt="What's our go-to-market strategy for a vertical SaaS targeting mid-market enterprises?">Go-to-Market Strategy</button>
+        <button class="prompt-chip" data-prompt="Help me evaluate this acquisition — the target has $40M ARR in logistics tech. Walk me through the key diligence areas.">M&A Diligence Framework</button>
+        <button class="prompt-chip" data-prompt="Structure an executive briefing on AI transformation for our board of directors.">Board AI Briefing</button>
+        <button class="prompt-chip" data-prompt="Which financial KPIs and metrics should we prioritize when preparing for a Series B fundraise?">Series B KPI Roadmap</button>
+        <button class="prompt-chip" data-prompt="I need to restructure my leadership team after a 20% headcount reduction. Where do I start and what mistakes should I avoid?">Org Restructuring</button>
+        <button class="prompt-chip" data-prompt="Analyze the competitive moats we need to build and defend as our market starts to commoditize.">Competitive Moat Analysis</button>
+      </div>
+    </div>
+
+    <!-- Message thread -->
+    <div class="message-thread" id="messageThread" style="display:none;"></div>
+
+    <!-- Typing indicator -->
+    <div class="typing-indicator" id="typingIndicator" style="display:none;">
+      <div class="typing-avatar">CA</div>
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- Input area -->
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea
+          id="messageInput"
+          class="message-input"
+          placeholder="Ask your advisory question…"
+          rows="1"
+          autocomplete="off"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" title="Send (Enter)">
+          <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
+            <path d="M3 10L17 10M11 4L17 10L11 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <p class="input-hint">Press <kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> for new line</p>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------------
+       ACTIVITY PANEL (right sidebar)
+  ----------------------------------------------------------------- -->
+  <aside class="activity-panel">
+    <div class="panel-header">
+      <span class="panel-title">Model Activity</span>
+      <span class="live-dot" id="liveDot"></span>
+    </div>
+
+    <!-- Active tier card -->
+    <div class="active-tier-card" id="activeTierCard">
+      <div class="tier-card-label">Active Tier</div>
+      <div class="tier-card-name" id="activeTierName">Strategic Brief</div>
+      <div class="tier-card-sub" id="activeTierSub">Sonnet Solo</div>
+      <div class="tier-card-desc" id="activeTierDesc">Balanced depth and clarity</div>
+    </div>
+
+    <!-- Model call log -->
+    <div class="activity-log-header">Call Log</div>
+    <div class="activity-log" id="activityLog">
+      <div class="activity-empty">No calls yet in this session</div>
+    </div>
+
+    <!-- Session stats -->
+    <div class="session-stats">
+      <div class="stat-header">Session Stats</div>
+      <div class="stat-row">
+        <span class="stat-label">Total calls</span>
+        <span class="stat-val" id="statCalls">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Input tokens</span>
+        <span class="stat-val" id="statInputTokens">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Output tokens</span>
+        <span class="stat-val" id="statOutputTokens">0</span>
+      </div>
+      <div class="stat-row stat-row--total">
+        <span class="stat-label">Session cost</span>
+        <span class="stat-val" id="statCost">$0.0000</span>
+      </div>
+    </div>
+
+    <!-- Tier reference table -->
+    <div class="tier-reference">
+      <div class="stat-header">Tier Reference</div>
+      <div class="tier-ref-row">
+        <span class="tier-dot" style="background:#10B981"></span>
+        <span>Quick Insight — Haiku</span>
+      </div>
+      <div class="tier-ref-row">
+        <span class="tier-dot" style="background:#6366F1"></span>
+        <span>Strategic Brief — Sonnet</span>
+      </div>
+      <div class="tier-ref-row">
+        <span class="tier-dot" style="background:#8B5CF6"></span>
+        <span>Expert Analysis — Opus</span>
+      </div>
+      <div class="tier-ref-row">
+        <span class="tier-dot" style="background:#F59E0B"></span>
+        <span>Dual-Model — Auto-route</span>
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+<!-- =====================================================================
+     TEMPLATES (cloned by JS, not rendered directly)
+====================================================================== -->
+<template id="userMessageTpl">
+  <div class="message message--user">
+    <div class="message-bubble"></div>
+  </div>
+</template>
+
+<template id="assistantMessageTpl">
+  <div class="message message--assistant">
+    <div class="message-avatar">CA</div>
+    <div class="message-content">
+      <div class="message-meta">
+        <span class="message-model"></span>
+        <span class="message-time"></span>
+      </div>
+      <div class="message-bubble"></div>
+    </div>
+  </div>
+</template>
+
+<template id="activityEntryTpl">
+  <div class="activity-entry">
+    <div class="activity-entry-top">
+      <span class="activity-model-badge"></span>
+      <span class="activity-time"></span>
+    </div>
+    <div class="activity-entry-tokens"></div>
+    <div class="activity-entry-router" style="display:none;"></div>
+  </div>
+</template>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
